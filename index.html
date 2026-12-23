@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="QWER 手灯">
+  <meta name="theme-color" content="#090B12">
+  <title>QWER 手灯调色器 · Yellow Control</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-row">
+          <span id="statusDot" class="status-dot"></span>
+          <h1 class="brand-title">QWER 手灯调色</h1>
+        </div>
+        <span id="statusText" class="brand-sub">未连接 · 模拟模式就绪</span>
+      </div>
+      <div class="header-actions">
+        <div class="mode-switch" role="group" aria-label="连接模式">
+          <button id="modeMockBtn" class="mode-pill active" type="button">模拟</button>
+          <button id="modeBleBtn" class="mode-pill" type="button">真实BLE</button>
+        </div>
+        <button id="connectBtn" class="btn-connect" type="button">连接</button>
+      </div>
+    </header>
+
+    <!-- Persistent Megaphone Preview Hero -->
+    <section class="card hero-card">
+      <div class="hero-halo"></div>
+      <div id="heroWrap" class="lightstick-wrap hero-wrap">
+        <svg class="lightstick-svg" viewBox="0 0 240 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QWER 扩音器手灯模拟预览">
+          <defs>
+            <linearGradient id="bodyShell" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="55%" stop-color="#E5E7EB"/>
+              <stop offset="100%" stop-color="#CBD5E1"/>
+            </linearGradient>
+            <linearGradient id="handleShell" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#F1F5F9"/>
+              <stop offset="50%" stop-color="#FFFFFF"/>
+              <stop offset="100%" stop-color="#CBD5E1"/>
+            </linearGradient>
+            <radialGradient id="coneDepth" cx="45%" cy="45%" r="60%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+              <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.24"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Light rays emanating from speaker front -->
+          <g class="lightstick-rim-glow" fill="none" stroke-width="2.5" stroke-linecap="round" opacity="0.55">
+            <path d="M188 46 L206 36"/>
+            <path d="M196 76 L218 76"/>
+            <path d="M188 106 L206 116"/>
+          </g>
+
+          <!-- Handle -->
+          <g>
+            <rect x="76" y="102" width="30" height="82" rx="12" fill="url(#handleShell)" stroke="#94A3B8" stroke-width="1.5"/>
+            <rect x="79" y="176" width="24" height="12" rx="5" fill="#94A3B8" opacity="0.55"/>
+            <!-- Wrist strap loop -->
+            <path d="M91 188 C91 200 112 204 124 196" fill="none" stroke="#64748B" stroke-width="3" stroke-linecap="round"/>
+            <!-- Clickable Physical Button (simulates stock button cycle without Yellow) -->
+            <g id="simPhysicalBtn" class="lightstick-physical-btn" role="button" aria-label="模拟实体按键切色">
+              <circle cx="91" cy="134" r="9.5" fill="#1E293B" stroke="#94A3B8" stroke-width="1.6"/>
+              <circle class="lightstick-glow-surface" cx="91" cy="134" r="5"/>
+            </g>
+          </g>
+
+          <!-- Back rear cap -->
+          <rect x="42" y="54" width="20" height="44" rx="8" fill="url(#bodyShell)" stroke="#94A3B8" stroke-width="1.5"/>
+
+          <!-- Megaphone outer shell -->
+          <path d="M58 58 L156 26 L156 126 L58 94 Z" fill="url(#bodyShell)" stroke="#94A3B8" stroke-width="1.5" stroke-linejoin="round"/>
+
+          <!-- Translucent glowing diffuser band -->
+          <path d="M88 48 L156 26 L156 126 L88 104 Z" class="lightstick-glow-surface"/>
+          <path d="M88 48 L156 26 L156 126 L88 104 Z" fill="url(#coneDepth)"/>
+
+          <!-- Outer speaker lip ellipse -->
+          <ellipse cx="158" cy="76" rx="22" ry="50" fill="url(#bodyShell)" stroke="#94A3B8" stroke-width="1.5"/>
+          <ellipse cx="158" cy="76" rx="16" ry="42" class="lightstick-glow-surface"/>
+          <ellipse cx="158" cy="76" rx="16" ry="42" fill="url(#coneDepth)"/>
+          <ellipse cx="160" cy="76" rx="6.5" ry="15" fill="#FFFFFF" opacity="0.65"/>
+
+          <!-- Subtle QWER emblem on megaphone side -->
+          <text x="112" y="81" text-anchor="middle" font-family="-apple-system,Arial,sans-serif" font-size="14" font-weight="900" letter-spacing="1" fill="#0F172A" opacity="0.82">QWER</text>
+        </svg>
+        <div class="hero-btn-tip">点手柄按键体验原厂循环</div>
+      </div>
+
+      <div id="heroAlert" class="hero-alert"></div>
+
+      <div class="hero-telemetry">
+        <div id="telemetrySwatch" class="color-swatch-badge"></div>
+        <div class="telemetry-meta">
+          <div class="telemetry-top">
+            <span id="telemetryHex">#FFFF00</span>
+            <span id="telemetryRgb">RGB(255, 255, 0) · 100%</span>
+          </div>
+          <div id="telemetryPacket" class="telemetry-hex-pkt">TX: 51 57 01 FF FF 00 FF 00 32 CA</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: Control -->
+    <main id="tab-control" class="tab-panel active">
+      <!-- Prominent Yellow Quick Buttons -->
+      <section class="card yellow-card">
+        <div class="card-header">
+          <h2 class="card-title">一键亮黄灯</h2>
+          <span class="card-hint">原厂按键无黄色 · 已解锁</span>
+        </div>
+        <div id="yellowGrid" class="yellow-grid"></div>
+      </section>
+
+      <!-- QWER Member Colors -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">QWER 成员应援色</h2>
+          <span class="card-hint">Q · W · E · R</span>
+        </div>
+        <div id="memberGrid" class="member-grid"></div>
+      </section>
+
+      <!-- Free Color Wheel + Brightness + RGB + Favorites -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">自由调色盘</h2>
+          <span id="activeColorLabel" class="card-hint">纯正黄</span>
+        </div>
+        <div class="wheel-wrap">
+          <canvas id="colorWheelCanvas" class="wheel-canvas"></canvas>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <span>亮度</span>
+              <input id="brightnessSlider" class="range-bright" type="range" min="0" max="100" value="100">
+              <span id="brightnessVal" class="slider-val">100%</span>
+            </div>
+            <div class="slider-row">
+              <span>R 红</span>
+              <input id="rSlider" class="range-r" type="range" min="0" max="255" value="255">
+              <span id="rVal" class="slider-val">255</span>
+            </div>
+            <div class="slider-row">
+              <span>G 绿</span>
+              <input id="gSlider" class="range-g" type="range" min="0" max="255" value="255">
+              <span id="gVal" class="slider-val">255</span>
+            </div>
+            <div class="slider-row">
+              <span>B 蓝</span>
+              <input id="bSlider" class="range-b" type="range" min="0" max="255" value="0">
+              <span id="bVal" class="slider-val">0</span>
+            </div>
+          </div>
+
+          <div class="hex-row">
+            <input id="hexInput" class="text-input mono" type="text" value="#FFFF00" maxlength="7" aria-label="Hex 颜色值">
+            <button id="applyHexBtn" class="btn btn-sm" type="button">应用</button>
+            <button id="saveFavBtn" class="btn btn-sm btn-primary" type="button">+ 收藏</button>
+          </div>
+        </div>
+        <div id="favoritesList" class="favorites-list"></div>
+      </section>
+
+      <!-- Lighting Effects -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">灯效模式</h2>
+          <span id="effectStatusLabel" class="card-hint">常亮</span>
+        </div>
+        <div id="effectsGrid" class="effects-grid">
+          <button class="effect-btn active" data-effect="solid" type="button">常亮</button>
+          <button class="effect-btn" data-effect="breathing" type="button">呼吸</button>
+          <button class="effect-btn" data-effect="blink" type="button">闪烁</button>
+          <button class="effect-btn" data-effect="strobe" type="button">爆闪</button>
+          <button class="effect-btn" data-effect="rainbow" type="button">彩虹</button>
+          <button class="effect-btn" data-effect="off" type="button">关灯</button>
+        </div>
+        <div class="slider-row">
+          <span>速度</span>
+          <input id="speedSlider" type="range" min="10" max="100" value="50">
+          <span id="speedVal" class="slider-val">50%</span>
+        </div>
+        <div class="toggle-row">
+          <span>软件动画模式（兼容仅支持单色指令的手灯）</span>
+          <label class="switch">
+            <input id="softAnimToggle" type="checkbox" checked>
+            <span class="switch-track"></span>
+          </label>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: BLE Lab & Protocol Prober -->
+    <main id="tab-lab" class="tab-panel">
+      <div id="envBanner" class="env-banner">正在检测当前浏览器 Web Bluetooth 环境…</div>
+
+      <!-- Connection Configuration -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">连接与协议配置</h2>
+          <span id="activeProfileBadge" class="card-hint">qwer_sim</span>
+        </div>
+
+        <label class="field-label" for="profileSelect">当前使用协议</label>
+        <select id="profileSelect" class="select-input"></select>
+
+        <label class="field-label" for="customUuidInput">自定义 Service UUID（从 nRF Connect 复制，多个用逗号隔开）</label>
+        <input id="customUuidInput" class="text-input mono" type="text" placeholder="例: ffe0, 6e400001-b5a3-f393-e0a9-e50e24dcca9e">
+
+        <label class="field-label" for="namePrefixInput">设备名称前缀过滤（可选，留空扫描全部设备）</label>
+        <input id="namePrefixInput" class="text-input" type="text" placeholder="例: QWER">
+
+        <label class="field-label" for="writeModeSelect">GATT 写入方式（兼容 iOS Bluefy）</label>
+        <select id="writeModeSelect" class="select-input">
+          <option value="auto">自动（优先 WriteWithoutResponse）</option>
+          <option value="withoutResponse">强制 WriteWithoutResponse</option>
+          <option value="withResponse">强制 WriteWithResponse</option>
+        </select>
+
+        <label class="field-label" for="handshakeInput">连接握手指令 Hex（可选，连接后自动发送一次）</label>
+        <input id="handshakeInput" class="text-input mono" type="text" placeholder="例: AA 55 01（不确定可留空）">
+
+        <div class="toggle-row">
+          <span>模拟逆向练习模式（隐藏一个协议让你练习探测）</span>
+          <label class="switch">
+            <input id="practiceToggle" type="checkbox">
+            <span class="switch-track"></span>
+          </label>
+        </div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button id="randomSecretBtn" class="btn btn-sm" type="button">换一个隐藏练习协议</button>
+          <button id="saveLabConfigBtn" class="btn btn-sm btn-primary" type="button">保存配置</button>
+        </div>
+      </section>
+
+      <!-- GATT Explorer -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">GATT 服务与特征树</h2>
+          <span id="gattCount" class="card-hint">0 个服务</span>
+        </div>
+        <div id="gattTree" class="gatt-empty">尚未连接设备。点击右上角「连接」枚举 GATT 服务与可写特征。</div>
+      </section>
+
+      <!-- Yellow Protocol Prober -->
+      <section class="card yellow-card">
+        <div class="card-header">
+          <h2 class="card-title">一键探测亮黄灯</h2>
+          <span class="card-hint">实测神器</span>
+        </div>
+        <div class="btn-row">
+          <button id="probeCurrentBtn" class="btn" type="button">发送当前协议黄灯</button>
+          <button id="probeNextBtn" class="btn btn-primary" type="button">顺序探测下一协议</button>
+        </div>
+        <div id="probeBox" class="probe-status">
+          <div class="probe-title">等待探测</div>
+          <div>连接手灯后，点击「顺序探测下一协议」，逐个向手灯发送纯黄 (#FFFF00) 测试帧。看到手灯变黄时，立刻点击下方「锁定此协议」。</div>
+          <div id="probeHex" class="probe-hex">TX 预览: --</div>
+        </div>
+        <div class="btn-row">
+          <button id="lockProbeBtn" class="btn btn-success" type="button">手灯亮黄灯了！锁定此协议</button>
+          <button id="resetProbeBtn" class="btn btn-sm" type="button">重置队列</button>
+        </div>
+      </section>
+
+      <!-- Custom Template Editor -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">自定义协议模板编辑器</h2>
+          <span class="card-hint">支持校验位</span>
+        </div>
+        <input id="customTemplateInput" class="text-input mono" type="text" placeholder="AA 01 {R} {G} {B} {BRIGHT} {MODE} {CS_SUM}">
+        <div class="token-chips" id="tokenChips">
+          <button type="button" class="token-chip" data-tok="{R}">{R}</button>
+          <button type="button" class="token-chip" data-tok="{G}">{G}</button>
+          <button type="button" class="token-chip" data-tok="{B}">{B}</button>
+          <button type="button" class="token-chip" data-tok="{SR}">{SR}</button>
+          <button type="button" class="token-chip" data-tok="{SG}">{SG}</button>
+          <button type="button" class="token-chip" data-tok="{SB}">{SB}</button>
+          <button type="button" class="token-chip" data-tok="{BRIGHT}">{BRIGHT}</button>
+          <button type="button" class="token-chip" data-tok="{MODE}">{MODE}</button>
+          <button type="button" class="token-chip" data-tok="{CS_SUM}">{CS_SUM}</button>
+          <button type="button" class="token-chip" data-tok="{CS_XOR}">{CS_XOR}</button>
+          <button type="button" class="token-chip" data-tok="{CS_INV}">{CS_INV}</button>
+        </div>
+        <div id="templatePreview" class="template-preview mono">黄灯预览: --</div>
+        <div class="btn-row">
+          <button id="applyTemplateBtn" class="btn btn-primary" type="button">启用自定义模板</button>
+          <button id="exportConfigBtn" class="btn btn-sm" type="button">导出 JSON</button>
+          <button id="importConfigBtn" class="btn btn-sm" type="button">导入 JSON</button>
+        </div>
+        <input id="importFileInput" type="file" accept=".json,application/json" style="display:none;">
+      </section>
+
+      <!-- Manual Hex Debugger & Logs -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">原始 Hex 调试与日志</h2>
+          <div style="display:flex;gap:6px;">
+            <button id="copyLogBtn" class="btn btn-sm" type="button">复制日志</button>
+            <button id="clearLogBtn" class="btn btn-sm" type="button">清空</button>
+          </div>
+        </div>
+        <div class="hex-row">
+          <input id="rawHexInput" class="text-input mono" type="text" placeholder="输入原始 Hex，如: FF FF FF 00">
+          <button id="sendRawHexBtn" class="btn btn-sm btn-primary" type="button">发送</button>
+        </div>
+        <div id="logBox" class="log-box"></div>
+      </section>
+    </main>
+
+    <!-- TAB 3: Guide -->
+    <main id="tab-guide" class="tab-panel">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">1. 在 iPhone 上连接真实手灯（Bluefy）</h2>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">1</div>
+          <div class="guide-body">
+            <strong>为什么不能直接用 Safari？</strong><br>
+            iOS 自带的 Safari 屏蔽了网页蓝牙（Web Bluetooth）接口。只需在 App Store 免费下载安装 <strong>Bluefy - Web BLE Browser</strong>，就能让网页直接控制蓝牙手灯，无需 Mac 或苹果开发者签名。
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">2</div>
+          <div class="guide-body">
+            <strong>免费部署为 HTTPS 链接</strong><br>
+            将本项目的整个文件夹（<span class="guide-code">qwer-lightstick</span>）上传到 <strong>GitHub Pages</strong> 或 <strong>Cloudflare Pages</strong>（拖拽即可，完全免费）。获得 <span class="guide-code">https://</span> 链接后，在 iPhone 的 <strong>Bluefy</strong> 中打开该地址。
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">3</div>
+          <div class="guide-body">
+            <strong>允许蓝牙权限</strong><br>
+            打开 Bluefy 时允许使用蓝牙；切到页面右上角 <span class="guide-code">真实BLE</span> 模式即可开始连接实体手灯。
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">2. 拿到实体手灯后的 5 步调通流程</h2>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">1</div>
+          <div class="guide-body"><strong>安装 3 节全新 AAA 碱性电池</strong>，长按手灯按键进入蓝牙配对模式（通常会蓝灯快闪）。</div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">2</div>
+          <div class="guide-body">打开免费 App <strong>nRF Connect</strong> 扫描附近蓝牙设备，找到 QWER 手灯并连接，记下包含 <span class="guide-code">Write</span> 属性的 <strong>Service UUID</strong>（如 <span class="guide-code">6E400001-...</span> 或 <span class="guide-code">FFE0</span>）。</div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">3</div>
+          <div class="guide-body">回到本页面「协议探测」Tab，把 UUID 填入 <strong>自定义 Service UUID</strong>，点击右上角「连接」并选中对应可写特征。</div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">4</div>
+          <div class="guide-body">点击 <strong>「顺序探测下一协议」</strong>，逐个向手灯发送纯黄 (#FFFF00) 指令。每次点击后观察手灯颜色变化。</div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">5</div>
+          <div class="guide-body">一旦看到手灯亮起黄灯，马上点击 <strong>「手灯亮黄灯了！锁定此协议」</strong>，之后回到「调色」Tab 就能一键亮黄灯和自由调色了！</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">3. 如果 8 种常见协议都没反应怎么办？</h2>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">?</div>
+          <div class="guide-body">
+            <strong>排查电量与写入方式：</strong>尝试将 GATT 写入方式切换为 <span class="guide-code">强制 WriteWithResponse</span>，再重新探测一次。
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">?</div>
+          <div class="guide-body">
+            <strong>是否有连接握手包？</strong>部分韩团手灯连接后需要先发送一串握手指令（否则 5~8 秒会自动断开）。你可以在「协议探测 → 复制日志」导出 GATT 服务列表与 TX/RX 记录发给我，我帮你分析并把精确协议写入模板！
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Bottom Tab Navigation -->
+  <nav class="tabbar" aria-label="主导航">
+    <button class="tab-btn active" data-tab="control" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <circle cx="12" cy="8.5" r="1.5" fill="currentColor" stroke="none"/>
+        <circle cx="15.5" cy="12.5" r="1.5" fill="currentColor" stroke="none"/>
+        <circle cx="9.2" cy="13.8" r="1.5" fill="currentColor" stroke="none"/>
+      </svg>
+      <span>调色</span>
+    </button>
+    <button class="tab-btn" data-tab="lab" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6.5 6.5l11 11L12 22V2l5.5 4.5-11 11"/>
+      </svg>
+      <span>协议探测</span>
+    </button>
+    <button class="tab-btn" data-tab="guide" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+      </svg>
+      <span>使用指南</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Zero-build classic scripts for file:// and HTTPS compatibility -->
+  <script defer src="./js/protocols.js"></script>
+  <script defer src="./js/color-wheel.js"></script>
+  <script defer src="./js/ble-adapter.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>

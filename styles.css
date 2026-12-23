@@ -391,61 +391,10 @@ body {
   display: block;
 }
 
-/* Yellow Hero Buttons */
+/* Highlighted Accent Card */
 .yellow-card {
   background: linear-gradient(145deg, rgba(255, 230, 0, 0.14), rgba(255, 184, 0, 0.05));
   border-color: rgba(255, 230, 0, 0.3);
-}
-
-.yellow-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 9px;
-}
-
-.yellow-btn {
-  border: 1.5px solid rgba(255, 255, 255, 0.18);
-  border-radius: 16px;
-  padding: 12px 6px 10px;
-  min-height: 76px;
-  background: rgba(0, 0, 0, 0.25);
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  cursor: pointer;
-  transition: transform 0.15s ease, border-color 0.2s, box-shadow 0.2s;
-}
-
-.yellow-btn:active {
-  transform: scale(0.95);
-}
-
-.yellow-btn.active {
-  border-color: #FFFFFF;
-  box-shadow: 0 0 18px rgba(255, 230, 0, 0.4);
-  background: rgba(255, 230, 0, 0.18);
-}
-
-.yellow-orb {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  box-shadow: 0 0 12px currentColor;
-  border: 2px solid rgba(255, 255, 255, 0.55);
-}
-
-.yellow-name {
-  font-size: 12.5px;
-  font-weight: 700;
-}
-
-.yellow-sub {
-  font-size: 10px;
-  color: #FEF08A;
-  opacity: 0.88;
 }
 
 /* QWER Member Row */

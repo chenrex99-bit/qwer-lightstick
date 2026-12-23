@@ -1,7 +1,7 @@
 {
-  "name": "QWER 手灯调色器",
+  "name": "QWER 手燈調色器",
   "short_name": "QWER Light",
-  "description": "iOS Web Bluetooth 与模拟调试一体的 QWER 官方手灯调色控制工具，支持一键亮黄灯与 BLE 协议探测。",
+  "description": "iOS Web Bluetooth 與模擬除錯一體的 QWER 官方手燈調色控制工具，支援一鍵亮黃燈與 BLE 協定探測。",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",

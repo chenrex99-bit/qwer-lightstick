@@ -1,70 +1,70 @@
-# QWER 手灯调色器（iOS Web Bluetooth + 模拟调试版）
+# QWER 手燈調色器（iOS Web Bluetooth + 模擬除錯版）
 
-零构建、纯前端（HTML / CSS / JS）的 QWER 官方手灯控制与 BLE 协议探测工具，核心解决**“原厂没有黄色选项 / 没有官方 App”**的问题。
+零建置、純前端（HTML / CSS / JS）的 QWER 官方手燈控制與 BLE 協定探測工具，核心解決**「原廠沒有黃色選項／沒有官方 App」**的問題。
 
-- **现在就能玩**：无需安装 Node / Python，双击 `index.html` 即可在浏览器中使用**模拟手灯模式**预览扩音器手灯效果、一键亮黄灯、自由调色、灯效与逆向练习。
-- **拿到实体手灯即用**：部署到 HTTPS 后，在 iPhone 上用免费 App **Bluefy - Web BLE Browser** 打开即可直连真实手灯蓝牙。
+- **現在就能玩**：免安裝 Node / Python，雙擊 `index.html` 即可在瀏覽器中使用**模擬手燈模式**預覽擴音器手燈效果、一鍵亮黃燈、自由調色、燈效與逆向練習。
+- **拿到實體手燈即用**：部署到 HTTPS 後，在 iPhone 上用免費 App **Bluefy - Web BLE Browser** 打開即可直連真實手燈藍牙。
 
-## 目录结构
+## 目錄結構
 
 ```text
 qwer-lightstick/
-├── index.html          # 主界面（3 Tab：调色 / 协议探测 / 使用指南）
-├── styles.css          # iOS 深色玻璃拟态风格与光晕动画
-├── manifest.json       # PWA 配置（内联黄色扩音器图标）
-├── start-local.ps1     # Windows 零依赖本地静态服务器（用于 localhost 测蓝牙）
+├── index.html          # 主介面（3 Tab：調色 / 協定探測 / 使用指南）
+├── styles.css          # iOS 深色玻璃擬態風格與光暈動畫
+├── manifest.json       # PWA 設定（內嵌黃色擴音器圖示）
+├── start-local.ps1     # Windows 零依賴本地靜態伺服器（用於 localhost 測藍牙）
 ├── js/
-│   ├── protocols.js    # BLE 常见灯控/应援棒协议库、校验算法、自定义模板编译器
-│   ├── color-wheel.js  # 高清 Canvas HSV 触控调色盘与颜色换算工具
-│   ├── ble-adapter.js  # 统一蓝牙适配层（Mock 模拟器 + 真实 Web Bluetooth 串行防阻塞队列）
-│   └── app.js          # 状态持久化、UI 控制、黄灯协议探测器、日志与自测
+│   ├── protocols.js    # BLE 常見燈控/應援棒協定庫、校驗演算法、自訂範本編譯器
+│   ├── color-wheel.js  # 高畫質 Canvas HSV 觸控調色盤與色彩換算工具
+│   ├── ble-adapter.js  # 統一藍牙適配層（Mock 模擬器 + 真實 Web Bluetooth 串行防阻塞佇列）
+│   └── app.js          # 狀態持久化、UI 控制、黃燈協定探測器、日誌與自測
 └── README.md
 ```
 
-## 1. Windows 本地预览与调试
+## 1. Windows 本地預覽與除錯
 
-### 方式 A：快速预览模拟模式
-直接双击打开 `index.html` 即可预览完整界面与模拟手灯。
+### 方式 A：快速預覽模擬模式
+直接雙擊打開 `index.html` 即可預覽完整介面與模擬手燈。
 
-### 方式 B：开启 `http://localhost:8080/` 调试真实蓝牙
-在当前目录打开 PowerShell 运行：
+### 方式 B：開啟 `http://localhost:8080/` 除錯真實藍牙
+在目前目錄打開 PowerShell 執行：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\start-local.ps1
 ```
 
-然后用 Chrome 或 Edge 打开 `http://localhost:8080/`（`localhost` 属于安全上下文，可直接调用 Web Bluetooth）。
+然後用 Chrome 或 Edge 打開 `http://localhost:8080/`（`localhost` 屬於安全環境，可直接呼叫 Web Bluetooth）。
 
-## 2. 在 iPhone 上连接真实 QWER 手灯
+## 2. 在 iPhone 上連線真實 QWER 手燈
 
-iOS 自带 Safari 不支持 Web Bluetooth，需要通过免费浏览器 **Bluefy** 访问：
+iOS 內建 Safari 不支援 Web Bluetooth，需要透過免費瀏覽器 **Bluefy** 開啟：
 
-1. 将整个 `qwer-lightstick` 文件夹上传到 **GitHub Pages** 或 **Cloudflare Pages**（拖拽部署，免费获取 `https://` 地址）。
-2. 在 iPhone App Store 安装 **Bluefy - Web BLE Browser**。
-3. 用 **Bluefy** 打开你部署好的 `https://` 链接，并允许蓝牙权限。
-4. 点击右上角切到 **真实BLE** 模式。
+1. 將整個 `qwer-lightstick` 資料夾上傳到 **GitHub Pages** 或 **Cloudflare Pages**（拖曳部署，免費取得 `https://` 網址）。
+2. 在 iPhone App Store 安裝 **Bluefy - Web BLE Browser**。
+3. 用 **Bluefy** 打開你部署好的 `https://` 連結，並允許藍牙權限。
+4. 點擊右上角切到 **真實BLE** 模式。
 
-## 3. 拿到实体 QWER 手灯后的 5 步调通流程
+## 3. 拿到實體 QWER 手燈後的 5 步調通流程
 
-1. 装入 **3 节全新 AAA 碱性电池**，长按手灯按键进入蓝牙配对模式（通常会蓝灯快闪）。
-2. 用免费 App **nRF Connect** 扫描并连接手灯，记下带 `Write` 属性特征所在的 **Service UUID**（例如 `6e400001-...` 或 `FFE0`）。
-3. 打开本页面 **协议探测** Tab，将 Service UUID 填入 **自定义 Service UUID**，点击右上角 **连接** 并锁定可写特征。
-4. 点击 **顺序探测下一协议**，逐个发送纯黄（`#FFFF00`）测试帧，每次点击观察手灯是否变黄。
-5. 一旦亮起黄灯，点击 **手灯亮黄灯了！锁定此协议**，以后就能在 **调色** Tab 一键亮黄灯与自由调色了！
+1. 裝入 **3 顆全新 AAA 鹼性電池**，長按手燈按鍵進入藍牙配對模式（通常會藍燈快閃）。
+2. 用免費 App **nRF Connect** 掃描並連線手燈，記下帶 `Write` 屬性特徵所在的 **Service UUID**（例如 `6e400001-...` 或 `FFE0`）。
+3. 打開本頁面 **協定探測** Tab，將 Service UUID 填入 **自訂 Service UUID**，點擊右上角 **連線** 並鎖定可寫特徵。
+4. 點擊 **順序探測下一協定**，逐個發送純黃（`#FFFF00`）測試封包，每次點擊觀察手燈是否變黃。
+5. 一旦亮起黃燈，點擊 **手燈亮黃燈了！鎖定此協定**，以後就能在 **調色** Tab 一鍵亮黃燈與自由調色了！
 
-> **提前演练**：在没有实体手灯时，你可以在「协议探测」Tab 打开 **模拟逆向练习模式**，再点「连接」→「顺序探测下一协议」，体验完整的找协议流程。
+> **提前演練**：在沒有實體手燈時，你可以在「協定探測」Tab 開啟 **模擬逆向練習模式**，再點「連線」→「順序探測下一協定」，體驗完整的找協定流程。
 
-## 4. 如果 8 种常见协议都未触发亮灯
+## 4. 如果 8 種常見協定都未觸發亮燈
 
-- 在「协议探测」将 **GATT 写入方式** 切换为 `强制 WriteWithResponse` 再重试。
-- 点击 **复制日志**，把枚举出的 GATT Service/Characteristic UUID 和 TX/RX 日志发出来，我可以帮你分析握手指令与协议帧，直接写入自定义模板。
+- 在「協定探測」將 **GATT 寫入方式** 切換為 `強制 WriteWithResponse` 再重試。
+- 點擊 **複製日誌**，把列舉出的 GATT Service/Characteristic UUID 和 TX/RX 日誌貼出來，我可以幫你分析握手指令與協定封包，直接寫入自訂範本。
 
-## 5. 内置自测
+## 5. 內建自測
 
-在浏览器开发者工具 Console 中运行：
+在瀏覽器開發者工具 Console 中執行：
 
 ```js
 window.QWER.selfTest()
 ```
 
-会校验 UUID 规范化、Hex 解析、校验位计算、模板编译、全部内置协议的黄灯编码及 HSV/RGB 颜色换算。
+會驗證 UUID 正規化、Hex 解析、校驗位計算、範本編譯、全部內建協定的黃燈編碼及 HSV/RGB 色彩換算。

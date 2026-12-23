@@ -1,5 +1,5 @@
-﻿# 零依赖 Windows PowerShell 5.1 本地静态服务器
-# 用途：在 Chrome / Edge 中通过 http://localhost:8080/ 调试真实 Web Bluetooth
+﻿# 零依賴 Windows PowerShell 5.1 本地靜態伺服器
+# 用途：在 Chrome / Edge 中透過 http://localhost:8080/ 除錯真實 Web Bluetooth
 param(
     [int]$Port = 8080
 )
@@ -26,9 +26,9 @@ $Listener = New-Object System.Net.HttpListener
 $Listener.Prefixes.Add($Prefix)
 $Listener.Start()
 
-Write-Host "QWER 手灯调色器已启动: $Prefix" -ForegroundColor Yellow
-Write-Host "静态目录: $Root" -ForegroundColor Gray
-Write-Host "提示: 在 Chrome/Edge 打开 $Prefix 即可测试 Web Bluetooth；按 Ctrl+C 停止服务。" -ForegroundColor Cyan
+Write-Host "QWER 手燈調色器已啟動: $Prefix" -ForegroundColor Yellow
+Write-Host "靜態目錄: $Root" -ForegroundColor Gray
+Write-Host "提示: 在 Chrome/Edge 打開 $Prefix 即可測試 Web Bluetooth；按 Ctrl+C 停止服務。" -ForegroundColor Cyan
 
 try {
     while ($Listener.IsListening) {

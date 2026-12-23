@@ -1,5 +1,7 @@
 # QWER 手燈調色器（iOS Web Bluetooth + 模擬除錯版）
 
+🌐 **線上網址（iPhone 請用 Bluefy 開啟）：** https://chenrex99-bit.github.io/qwer-lightstick/
+
 零建置、純前端（HTML / CSS / JS）的 QWER 官方手燈控制與 BLE 協定探測工具，核心解決**「原廠沒有黃色選項／沒有官方 App」**的問題。
 
 - **現在就能玩**：免安裝 Node / Python，雙擊 `index.html` 即可在瀏覽器中使用**模擬手燈模式**預覽擴音器手燈效果、一鍵亮黃燈、自由調色、燈效與逆向練習。
@@ -39,10 +41,9 @@ powershell -ExecutionPolicy Bypass -File .\start-local.ps1
 
 iOS 內建 Safari 不支援 Web Bluetooth，需要透過免費瀏覽器 **Bluefy** 開啟：
 
-1. 將整個 `qwer-lightstick` 資料夾上傳到 **GitHub Pages** 或 **Cloudflare Pages**（拖曳部署，免費取得 `https://` 網址）。
-2. 在 iPhone App Store 安裝 **Bluefy - Web BLE Browser**。
-3. 用 **Bluefy** 打開你部署好的 `https://` 連結，並允許藍牙權限。
-4. 點擊右上角切到 **真實BLE** 模式。
+1. 在 iPhone App Store 安裝 **Bluefy - Web BLE Browser**。
+2. 用 **Bluefy** 打開本專案線上網址：https://chenrex99-bit.github.io/qwer-lightstick/ ，並允許藍牙權限。
+3. 點擊右上角切到 **真實BLE** 模式。
 
 ## 3. 拿到實體 QWER 手燈後的 5 步調通流程
 

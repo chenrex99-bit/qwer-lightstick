@@ -348,12 +348,6 @@
     }
   ];
 
-  var YELLOW_PRESETS = [
-    { id: 'yellow_pure', name: '純正黃', hex: '#FFFF00', r: 255, g: 255, b: 0, note: '推薦' },
-    { id: 'yellow_lemon', name: '檸檬黃', hex: '#FFE600', r: 255, g: 230, b: 0, note: '應援高亮' },
-    { id: 'yellow_gold', name: '暖金黃', hex: '#FFB800', r: 255, g: 184, b: 0, note: '柔和暖光' }
-  ];
-
   var MEMBER_PRESETS = [
     { id: 'q_chodan', key: 'Q', name: 'Chodan', colorName: '白', hex: '#FFFFFF', r: 255, g: 255, b: 255 },
     { id: 'w_magenta', key: 'W', name: 'Magenta', colorName: '洋紅', hex: '#FF2D87', r: 255, g: 45, b: 135 },
@@ -367,7 +361,7 @@
     { id: 'off_black', name: '熄滅', hex: '#000000', r: 0, g: 0, b: 0 }
   ];
 
-  var PRESET_COLORS = YELLOW_PRESETS.concat(MEMBER_PRESETS, EXTRA_PRESETS);
+  var PRESET_COLORS = MEMBER_PRESETS.concat(EXTRA_PRESETS);
 
   function getProfileById(id) {
     for (var i = 0; i < PROFILES.length; i++) {
@@ -399,7 +393,6 @@
     setCustomTemplate: setCustomTemplate,
     getCustomTemplate: getCustomTemplate,
     PROFILES: PROFILES,
-    YELLOW_PRESETS: YELLOW_PRESETS,
     MEMBER_PRESETS: MEMBER_PRESETS,
     EXTRA_PRESETS: EXTRA_PRESETS,
     PRESET_COLORS: PRESET_COLORS,

@@ -159,7 +159,6 @@
       telemetryRgb: document.getElementById('telemetryRgb'),
       telemetryPacket: document.getElementById('telemetryPacket'),
 
-      yellowGrid: document.getElementById('yellowGrid'),
       memberGrid: document.getElementById('memberGrid'),
       activeColorLabel: document.getElementById('activeColorLabel'),
       colorWheelCanvas: document.getElementById('colorWheelCanvas'),
@@ -366,10 +365,6 @@
       el.telemetryPacket.textContent = 'TX (' + st.profileId + '): ' + (Protocols.formatHex(pkt) || '--');
 
       // Preset button highlight states
-      var yBtns = el.yellowGrid.querySelectorAll('.yellow-btn');
-      yBtns.forEach(function (btn) {
-        btn.classList.toggle('active', st.effect !== 'off' && btn.getAttribute('data-hex') === hex);
-      });
       var mBtns = el.memberGrid.querySelectorAll('.member-btn');
       mBtns.forEach(function (btn) {
         btn.classList.toggle('active', st.effect !== 'off' && btn.getAttribute('data-hex') === hex);
@@ -461,23 +456,6 @@
 
     // Build preset grids
     function renderPresets() {
-      el.yellowGrid.innerHTML = '';
-      Protocols.YELLOW_PRESETS.forEach(function (item) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'yellow-btn';
-        btn.setAttribute('data-hex', item.hex);
-        btn.innerHTML =
-          '<span class="yellow-orb" style="background:' + item.hex + ';color:' + item.hex + ';"></span>' +
-          '<span class="yellow-name">' + item.name + '</span>' +
-          '<span class="yellow-sub">' + item.note + '</span>';
-        btn.addEventListener('click', function () {
-          applyColor(item.r, item.g, item.b, item.name, true);
-          showToast('已切換 ' + item.name + ' (' + item.hex + ')');
-        });
-        el.yellowGrid.appendChild(btn);
-      });
-
       el.memberGrid.innerHTML = '';
       Protocols.MEMBER_PRESETS.forEach(function (m) {
         var btn = document.createElement('button');

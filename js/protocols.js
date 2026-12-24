@@ -4,6 +4,8 @@
   var QWER = (global.QWER = global.QWER || {});
 
   var COMMON_OPTIONAL_SERVICES = [
+    // QWER Official Light Stick (BLS-QWER-V1) custom control service
+    '8ec91001-f315-4f60-9fb8-838830daea50',
     // Nordic UART Service (NUS) - very common on nRF52 fanlights
     '6e400001-b5a3-f393-e0a9-e50e24dcca9e',
     // Standard services
@@ -16,7 +18,6 @@
     0xff00,
     0xffb0,
     0xae00,
-    0xfe59,
     // Common 128-bit OEM transparent UART / lightstick services
     'f000aa00-0451-4000-b000-000000000000',
     '0000ffe0-0000-1000-8000-00805f9b34fb',

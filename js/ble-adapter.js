@@ -456,32 +456,54 @@
         throw new Error(msg);
       }
 
-      // Merge user custom UUIDs with common optionalServices
+      // Canonical 128-bit lowercase UUID helper so iOS Bluefy never sees mixed int/string or duplicate entries
+      var QWER_SVC_UUID = '8ec91001-f315-4f60-9fb8-838830daea50';
+      var BATT_SVC_UUID = '0000180f-0000-1000-8000-00805f9b34fb';
+      var DFU_SVC_UUID = '0000fe59-0000-1000-8000-00805f9b34fb';
+
+      function toCanonical128(u) {
+        var norm = Protocols.normalizeServiceUuid(u);
+        if (norm === null) return null;
+        if (typeof norm === 'number') {
+          var h = norm.toString(16).toLowerCase();
+          while (h.length < 4) h = '0' + h;
+          return '0000' + h + '-0000-1000-8000-00805f9b34fb';
+        }
+        return String(norm).toLowerCase();
+      }
+
+      var customMerged = [];
       var merged = [];
       var seen = {};
-      function addUuid(u) {
-        var norm = Protocols.normalizeServiceUuid(u);
-        if (norm === null) return;
-        var key = String(norm).toLowerCase();
-        if (!seen[key]) {
-          seen[key] = true;
-          merged.push(norm);
+      function addUuid(u, isCustom) {
+        var canon = toCanonical128(u);
+        if (!canon) return;
+        if (!seen[canon]) {
+          seen[canon] = true;
+          merged.push(canon);
+          if (isCustom) customMerged.push(canon);
         }
       }
 
       if (opts.customServiceUuids) {
         var parts = String(opts.customServiceUuids).split(/[\s,;]+/).filter(Boolean);
         for (var i = 0; i < parts.length; i++) {
-          var norm = Protocols.normalizeServiceUuid(parts[i]);
-          if (norm === null) {
+          var canon = toCanonical128(parts[i]);
+          if (!canon) {
             log('WARN', '已忽略無效的 Service UUID: ' + parts[i]);
           } else {
-            addUuid(norm);
+            addUuid(canon, true);
           }
         }
       }
-      for (var j = 0; j < Protocols.COMMON_OPTIONAL_SERVICES.length; j++) {
-        addUuid(Protocols.COMMON_OPTIONAL_SERVICES[j]);
+
+      // If the user provided custom Service UUIDs, keep optionalServices minimal for Bluefy stability
+      if (customMerged.length > 0) {
+        addUuid(BATT_SVC_UUID, false);
+      } else {
+        for (var j = 0; j < Protocols.COMMON_OPTIONAL_SERVICES.length; j++) {
+          addUuid(Protocols.COMMON_OPTIONAL_SERVICES[j], false);
+        }
       }
 
       var reqOpts;
@@ -500,10 +522,32 @@
 
       state.connecting = true;
       emitState();
-      log('INFO', '正在打開系統藍牙裝置選擇器…');
+      log('INFO', '正在打開系統藍牙裝置選擇器… (' + merged.length + ' 個服務)');
 
       try {
-        bleDevice = await navigator.bluetooth.requestDevice(reqOpts);
+        try {
+          bleDevice = await navigator.bluetooth.requestDevice(reqOpts);
+        } catch (reqErr) {
+          if (reqErr && (reqErr.name === 'NotFoundError' || reqErr.name === 'SecurityError')) {
+            throw reqErr;
+          }
+          log('WARN', '裝置選擇器開啟失敗 (' + (reqErr && reqErr.name ? reqErr.name : 'ERR') + '): ' + (reqErr && reqErr.message ? reqErr.message : String(reqErr)));
+          // Fallback for iOS Bluefy quirks with acceptAllDevices + optionalServices
+          if (customMerged.length > 0) {
+            log('INFO', '改用自訂 Service UUID 篩選重試…');
+            bleDevice = await navigator.bluetooth.requestDevice({
+              filters: [{ services: [customMerged[0]] }],
+              optionalServices: merged
+            });
+          } else {
+            log('INFO', '改用精簡裝置掃描重試…');
+            bleDevice = await navigator.bluetooth.requestDevice({
+              acceptAllDevices: true,
+              optionalServices: [QWER_SVC_UUID, BATT_SVC_UUID]
+            });
+          }
+        }
+
         disconnectHandler = function () {
           handleUnexpectedDisconnect();
         };
@@ -512,7 +556,24 @@
         log('INFO', '正在建立 GATT 連線: ' + (bleDevice.name || '未命名裝置'));
         bleServer = await bleDevice.gatt.connect();
 
-        var primaryServices = await bleServer.getPrimaryServices();
+        var primaryServices = [];
+        try {
+          primaryServices = await bleServer.getPrimaryServices();
+        } catch (gpsErr) {
+          log('WARN', 'getPrimaryServices() 失敗，改為逐一查詢服務…');
+        }
+        if (!primaryServices || !primaryServices.length) {
+          primaryServices = [];
+          for (var ms = 0; ms < merged.length; ms++) {
+            try {
+              var oneSvc = await bleServer.getPrimaryService(merged[ms]);
+              if (oneSvc) primaryServices.push(oneSvc);
+            } catch (oneErr) {
+              // ignore services not present on device
+            }
+          }
+        }
+
         var discoveredTree = [];
         bleCharMap = {};
         activeWriteChar = null;
@@ -522,15 +583,40 @@
         var bestWriteRef = null;
         var firstNotifyRef = null;
 
+        function labelForService(svcUuid) {
+          if (svcUuid === QWER_SVC_UUID) return 'QWER 手燈控制服務';
+          if (svcUuid === '6e400001-b5a3-f393-e0a9-e50e24dcca9e') return 'Nordic UART Service (NUS)';
+          if (svcUuid === BATT_SVC_UUID) return 'Battery Service';
+          if (svcUuid === DFU_SVC_UUID) return 'Nordic DFU（韌體更新 - 請勿選取）';
+          return '';
+        }
+
+        function labelForChar(svcUuid, chUuid) {
+          if (svcUuid === DFU_SVC_UUID || chUuid.indexOf('8ec9000') === 0) {
+            return 'DFU 韌體更新（請勿寫入）';
+          }
+          if (svcUuid === QWER_SVC_UUID) {
+            if (chUuid === '8ec91002-f315-4f60-9fb8-838830daea50') return 'QWER 候選控制 #1';
+            if (chUuid === '8ec91003-f315-4f60-9fb8-838830daea50') return 'QWER 候選控制 #2 (Notify)';
+            if (chUuid === '8ec91004-f315-4f60-9fb8-838830daea50') return 'QWER 候選控制 #3';
+            if (chUuid === '8ec91005-f315-4f60-9fb8-838830daea50') return 'QWER 狀態通知';
+          }
+          if (chUuid === '6e400002-b5a3-f393-e0a9-e50e24dcca9e') return 'NUS TX (推薦寫入)';
+          if (chUuid === '6e400003-b5a3-f393-e0a9-e50e24dcca9e') return 'NUS RX (推薦通知)';
+          return '';
+        }
+
         for (var s = 0; s < primaryServices.length; s++) {
           var svc = primaryServices[s];
           var svcUuid = String(svc.uuid).toLowerCase();
+          var isDfuService = svcUuid === DFU_SVC_UUID;
           var charNodes = [];
           try {
             var chars = await svc.getCharacteristics();
             for (var c = 0; c < chars.length; c++) {
               var ch = chars[c];
               var chUuid = String(ch.uuid).toLowerCase();
+              var isDfuChar = isDfuService || chUuid.indexOf('8ec9000') === 0;
               var p = ch.properties || {};
               var propObj = {
                 read: !!p.read,
@@ -542,15 +628,15 @@
               bleCharMap[svcUuid + '|' + chUuid] = ch;
               charNodes.push({
                 uuid: chUuid,
-                label: chUuid === '6e400002-b5a3-f393-e0a9-e50e24dcca9e'
-                  ? 'NUS TX (推薦寫入)'
-                  : (chUuid === '6e400003-b5a3-f393-e0a9-e50e24dcca9e' ? 'NUS RX (推薦通知)' : ''),
+                label: labelForChar(svcUuid, chUuid),
                 properties: propObj
               });
 
-              if (isLikelyWritable(propObj)) {
+              if (isLikelyWritable(propObj) && !isDfuChar) {
                 var score = 1;
-                if (chUuid === '6e400002-b5a3-f393-e0a9-e50e24dcca9e') score = 100;
+                if (svcUuid === QWER_SVC_UUID && chUuid === '8ec91002-f315-4f60-9fb8-838830daea50') score = 120;
+                else if (svcUuid === QWER_SVC_UUID) score = 110;
+                else if (chUuid === '6e400002-b5a3-f393-e0a9-e50e24dcca9e') score = 100;
                 else if (propObj.writeWithoutResponse && propObj.write) score = 20;
                 else if (propObj.writeWithoutResponse) score = 15;
                 else if (propObj.write) score = 10;
@@ -561,7 +647,7 @@
                 }
               }
 
-              if ((propObj.notify || propObj.indicate) && ch.startNotifications) {
+              if ((propObj.notify || propObj.indicate) && !isDfuChar && ch.startNotifications) {
                 if (!firstNotifyRef) {
                   firstNotifyRef = { serviceUuid: svcUuid, charUuid: chUuid };
                 }
@@ -585,7 +671,7 @@
 
           discoveredTree.push({
             uuid: svcUuid,
-            label: svcUuid === '6e400001-b5a3-f393-e0a9-e50e24dcca9e' ? 'Nordic UART Service (NUS)' : '',
+            label: labelForService(svcUuid),
             characteristics: charNodes
           });
         }

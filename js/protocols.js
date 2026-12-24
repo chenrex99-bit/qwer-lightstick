@@ -241,6 +241,18 @@
       }
     },
     {
+      id: 'beatro_8b',
+      name: 'BEATRO / 8EC91001 (8B · ATEEZ/WONHO/QWER)',
+      shortName: 'BEATRO-8B',
+      description: 'The-Front-Row-Experience 公開協定：[01 00 00 R G B 00 00] (寫入 8ec91002)',
+      handshakeHex: '',
+      supportsNativeEffect: false,
+      encodeColor: function (r, g, b, brightness) {
+        var scaled = scaleRgb(r, g, b, brightness);
+        return new Uint8Array([0x01, 0x00, 0x00, scaled[0], scaled[1], scaled[2], 0x00, 0x00]);
+      }
+    },
+    {
       id: 'beatro_20b',
       name: 'BEATRO / 8EC91001 (20B 實測候選)',
       shortName: 'BEATRO-20B',

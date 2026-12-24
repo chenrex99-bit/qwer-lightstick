@@ -241,6 +241,39 @@
       }
     },
     {
+      id: 'beatro_20b',
+      name: 'BEATRO / 8EC91001 (20B 實測候選)',
+      shortName: 'BEATRO-20B',
+      description: '同 UUID 實作：[01 0F 00 R G B 00×14] (寫入 8ec91002)',
+      handshakeHex: '',
+      supportsNativeEffect: false,
+      encodeColor: function (r, g, b, brightness) {
+        var scaled = scaleRgb(r, g, b, brightness);
+        var buf = new Uint8Array(20);
+        buf[0] = 0x01;
+        buf[1] = 0x0f;
+        buf[2] = 0x00;
+        buf[3] = scaled[0];
+        buf[4] = scaled[1];
+        buf[5] = scaled[2];
+        return buf;
+      }
+    },
+    {
+      id: 'fanlight_11b',
+      name: 'Fanlight 11B (SUM8)',
+      shortName: 'Fanlight-11B',
+      description: 'Fanlight 協定：[01 01 0B 00 00 R G B 00 00 SUM8]',
+      handshakeHex: '',
+      supportsNativeEffect: false,
+      encodeColor: function (r, g, b, brightness) {
+        var scaled = scaleRgb(r, g, b, brightness);
+        var body = [0x01, 0x01, 0x0b, 0x00, 0x00, scaled[0], scaled[1], scaled[2], 0x00, 0x00];
+        body.push(computeChecksum(body.slice(2), 'sum8'));
+        return new Uint8Array(body);
+      }
+    },
+    {
       id: 'raw_rgb',
       name: 'Raw RGB 裸位元組 (3B)',
       shortName: 'Raw RGB',

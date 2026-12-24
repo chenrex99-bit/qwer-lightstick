@@ -242,9 +242,9 @@
     },
     {
       id: 'beatro_8b',
-      name: 'BEATRO / 8EC91001 (8B · ATEEZ/WONHO/QWER)',
-      shortName: 'BEATRO-8B',
-      description: 'The-Front-Row-Experience 公開協定：[01 00 00 R G B 00 00] (寫入 8ec91002)',
+      name: 'QWER 官方手燈 / BEATRO (8B · 實測成功)',
+      shortName: 'QWER-8B',
+      description: 'BLS-QWER-V1 實測通過：[01 00 00 R G B 00 00] (寫入 8ec91002)',
       handshakeHex: '',
       supportsNativeEffect: false,
       encodeColor: function (r, g, b, brightness) {

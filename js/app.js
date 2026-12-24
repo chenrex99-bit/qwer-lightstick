@@ -36,11 +36,11 @@
       softAnim: true,
       colorLabel: '純正黃',
       activeTab: 'control',
-      profileId: 'qwer_sim',
+      profileId: 'beatro_8b',
       customTemplate: Protocols.DEFAULT_CUSTOM_TEMPLATE,
       customServiceUuids: '',
       namePrefix: '',
-      writeMode: 'auto',
+      writeMode: 'withResponse',
       handshakeHex: '',
       favorites: [
         { id: 'fav_y1', name: '純正黃', hex: '#FFFF00', r: 255, g: 255, b: 0 },

@@ -103,8 +103,14 @@ window.QWER.selfTest()
 第 2 次：61 33 77 D7 DA 33 92 30 CB BE 38 62 67 7C CA B8 1A 0A 6C C1
 ```
 
-### 實測狀態與後續建議
-- **連線與寫入**：iOS `Bluefy` 已成功連線 `BLS-QWER-V1`，在 `強制 WriteWithResponse` 模式下對 `8EC91002` / `1003` / `1004` / `1006` 寫入皆成功無錯誤（`FE59` 已於程式碼中排除自動選取與通知訂閱）。
-- **協定探測**：內建 8 種常見公版 LED 協定皆未觸發變色，且無 `RX` 錯誤回傳；公開網路目前亦無 BEATRO `8EC91001` 協定文件。
-- **下一步**：若後續有官方 App 支援此手燈（或同廠牌 BEATRO `BLS-` 系列手燈），可在 Android 開啟 **藍牙 HCI 偵測記錄（Bluetooth HCI snoop log）** 擷取一次「連線 → 變色」封包，再據此實作真實控制協定。
+### 實測狀態（已成功點亮黃燈！）
+- **連線與寫入**：iOS `Bluefy` 已成功連線 `BLS-QWER-V1`，在 `強制 WriteWithResponse` 模式下寫入 `8EC91002-F315-4F60-9FB8-838830DAEA50`（`FE59` 已排除自動選取與通知訂閱）。
+- **已驗證可用協定（`beatro_8b`，預設啟用）**：
+  ```text
+  01 00 00 RR GG BB 00 00
+  ```
+  - 純黃 `#FFFF00` 實測封包：`01 00 00 FF FF 00 00 00`
+  - 協定參考來源：[Midknight88/The-Front-Row-Experience](https://github.com/Midknight88/The-Front-Row-Experience)（同廠牌 BEATRO `8EC91001` / `8EC91002`）
+- **註記**：`8EC91002` 在 `Read` 時回傳的 20 bytes 資料並非控制封包格式；實際寫入 8 bytes 明文 `01 00 00 RR GG BB 00 00` 即可直接控制顏色。
+
 

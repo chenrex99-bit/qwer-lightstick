@@ -69,3 +69,42 @@ window.QWER.selfTest()
 ```
 
 會驗證 UUID 正規化、Hex 解析、校驗位計算、範本編譯、全部內建協定的黃燈編碼及 HSV/RGB 色彩換算。
+
+## 6. 實體手燈 BLE 偵測紀錄（`BLS-QWER-V1`）
+
+以下為透過 iPhone `nRF Connect` 與 `Bluefy` 實測取得的硬體與 GATT 資訊（已省略個人裝置序號）：
+
+### 基本裝置資訊（`180A`）
+- **廣播名稱 / 型號（`2A24`）**：`BLS-QWER-V1`
+- **製造商（`2A29`）**：`BEATRO`（韓國 `BEATRO Co., Ltd.`，`www.beatro.co.kr`）
+- **序號（`2A25`）**：`BL-...`（已去識別化）
+
+### GATT 服務列表
+| Service UUID | 說明 |
+| :--- | :--- |
+| `1800` / `1801` | 標準 Generic Access / Generic Attribute |
+| `180A` | Device Information（唯讀裝置資訊） |
+| `180F` | Battery Service（`2A19` 每 5 秒回報電量 Notify，實測在 `0x1C`–`0x44` 跳動） |
+| `FE59` | **Nordic DFU 韌體更新服務**（含 `8EC90003-...` `Write, Indicate`）— **請勿寫入測試封包** |
+| **`8EC91001-F315-4F60-9FB8-838830DAEA50`** | **BEATRO 自訂控制服務**（已加入預設掃描清單） |
+
+### 控制服務特徵值（`8EC91001-...`）
+| Characteristic UUID | 屬性 | 讀取長度 / 觀察結果 |
+| :--- | :--- | :--- |
+| `8EC91002-F315-4F60-9FB8-838830DAEA50` | `Read, Write` | 20 bytes（例：`5E E8 1C 73 1B EF DE 18 89 A5 6C 6D 22 28 5C 18 44 DC AC AB`） |
+| `8EC91003-F315-4F60-9FB8-838830DAEA50` | `Read, Write, Notify` | `N/A`（空值，需先寫入特定指令才可能回應） |
+| `8EC91004-F315-4F60-9FB8-838830DAEA50` | `Read, Write` | 20 bytes（例：`4E CA CE EE FE E2 20 F8 A6 6A 61 FF EB D6 52 E0 2B CB C0 26`） |
+| `8EC91005-F315-4F60-9FB8-838830DAEA50` | `Read, Notify` | 2 bytes（例：`F7 87`） |
+| `8EC91006-F315-4F60-9FB8-838830DAEA50` | `Read, Write, Notify` | 20 bytes（隨時間有少數 bit 變動，超過一半 byte 保持一致，不像是 AES 強加密，推測為固定格式／輕量遮罩封包） |
+
+#### `8EC91006` 兩次讀取差異範例
+```text
+第 1 次：61 33 57 D3 DA 3B B0 32 CA BE 38 62 67 7C CA B8 1A 0A 6E C1
+第 2 次：61 33 77 D7 DA 33 92 30 CB BE 38 62 67 7C CA B8 1A 0A 6C C1
+```
+
+### 實測狀態與後續建議
+- **連線與寫入**：iOS `Bluefy` 已成功連線 `BLS-QWER-V1`，在 `強制 WriteWithResponse` 模式下對 `8EC91002` / `1003` / `1004` / `1006` 寫入皆成功無錯誤（`FE59` 已於程式碼中排除自動選取與通知訂閱）。
+- **協定探測**：內建 8 種常見公版 LED 協定皆未觸發變色，且無 `RX` 錯誤回傳；公開網路目前亦無 BEATRO `8EC91001` 協定文件。
+- **下一步**：若後續有官方 App 支援此手燈（或同廠牌 BEATRO `BLS-` 系列手燈），可在 Android 開啟 **藍牙 HCI 偵測記錄（Bluetooth HCI snoop log）** 擷取一次「連線 → 變色」封包，再據此實作真實控制協定。
+

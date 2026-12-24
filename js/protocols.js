@@ -398,7 +398,7 @@
     { id: 'q_chodan', key: 'Q', name: 'Chodan', colorName: '白', hex: '#FFFFFF', r: 255, g: 255, b: 255 },
     { id: 'w_magenta', key: 'W', name: 'Magenta', colorName: '洋紅', hex: '#FF2D87', r: 255, g: 45, b: 135 },
     { id: 'e_hina', key: 'E', name: 'Hina', colorName: '藍', hex: '#2563EB', r: 37, g: 99, b: 235 },
-    { id: 'r_siyeon', key: 'R', name: 'Siyeon', colorName: '綠', hex: '#22C55E', r: 34, g: 197, b: 94 }
+    { id: 'r_siyeon', key: 'R', name: 'Siyeon', colorName: '綠', hex: '#00FF00', r: 0, g: 255, b: 0 }
   ];
 
   var EXTRA_PRESETS = [

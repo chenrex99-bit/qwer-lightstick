@@ -12,7 +12,7 @@
     { name: '原廠 · Q 白', r: 255, g: 255, b: 255, effect: 'solid' },
     { name: '原廠 · W 洋紅', r: 255, g: 45, b: 135, effect: 'solid' },
     { name: '原廠 · E 藍', r: 37, g: 99, b: 235, effect: 'solid' },
-    { name: '原廠 · R 綠', r: 34, g: 197, b: 94, effect: 'solid' },
+    { name: '原廠 · R 綠', r: 0, g: 255, b: 0, effect: 'solid' },
     { name: '原廠 · 關燈', r: 0, g: 0, b: 0, effect: 'off' }
   ];
 

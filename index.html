@@ -10,6 +10,8 @@
   <meta name="theme-color" content="#090B12">
   <title>QWER 手燈調色器 · Yellow Control</title>
   <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -35,6 +37,7 @@
     <!-- Persistent Megaphone Preview Hero -->
     <section class="card hero-card">
       <div class="hero-halo"></div>
+      <button id="offlinePill" class="offline-pill" type="button" title="檢視離線狀態">檢查離線…</button>
       <div id="heroWrap" class="lightstick-wrap hero-wrap">
         <svg class="lightstick-svg" viewBox="0 0 240 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QWER 擴音器手燈模擬預覽">
           <defs>
@@ -315,7 +318,31 @@
     <main id="tab-guide" class="tab-panel">
       <section class="card">
         <div class="card-header">
-          <h2 class="card-title">1. 在 iPhone 上連線真實手燈（Bluefy）</h2>
+          <h2 class="card-title">1. 無網路／演唱會離線使用</h2>
+        </div>
+        <div id="offlineDetailBox" class="env-banner">正在檢查離線快取狀態…</div>
+        <div class="btn-row" id="installPwaRow" style="display:none;margin-bottom:10px;">
+          <button id="installPwaBtn" class="btn btn-primary" type="button">安裝離線 App 到主畫面</button>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">A</div>
+          <div class="guide-body">
+            <strong>Android（Chrome / Edge）與電腦：</strong><br>
+            有網路時打開本頁一次，右上角顯示「<strong>離線就緒</strong>」後，無網路也能直接開啟原網址；也可點擊上方按鈕或瀏覽器選單「加到主畫面／安裝應用程式」。
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">B</div>
+          <div class="guide-body">
+            <strong>iPhone（Bluefy）：</strong><br>
+            由於 iOS 系統限制，Bluefy 無法在完全關閉後離線重載外部網址。請在<strong>有訊號時先打開本頁並切到「真實BLE」</strong>，<strong>不要滑掉關閉 Bluefy、也不要重新整理</strong>；載入完成後即使無訊號或開飛航模式（開啟藍牙），一樣能全程正常連線調色。連線時會自動嘗試保持螢幕恆亮。
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">2. 在 iPhone 上連線真實手燈（Bluefy）</h2>
         </div>
         <div class="guide-step">
           <div class="step-num">1</div>
@@ -342,7 +369,7 @@
 
       <section class="card">
         <div class="card-header">
-          <h2 class="card-title">2. 拿到實體手燈後的 5 步調通流程</h2>
+          <h2 class="card-title">3. 拿到實體手燈後的 5 步調通流程</h2>
         </div>
         <div class="guide-step">
           <div class="step-num">1</div>
@@ -368,7 +395,7 @@
 
       <section class="card">
         <div class="card-header">
-          <h2 class="card-title">3. 如果 8 種常見協定都沒反應怎麼辦？</h2>
+          <h2 class="card-title">4. 如果 8 種常見協定都沒反應怎麼辦？</h2>
         </div>
         <div class="guide-step">
           <div class="step-num">?</div>

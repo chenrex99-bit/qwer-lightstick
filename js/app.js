@@ -152,6 +152,10 @@
       connectBtn: document.getElementById('connectBtn'),
 
       heroWrap: document.getElementById('heroWrap'),
+      offlinePill: document.getElementById('offlinePill'),
+      offlineDetailBox: document.getElementById('offlineDetailBox'),
+      installPwaRow: document.getElementById('installPwaRow'),
+      installPwaBtn: document.getElementById('installPwaBtn'),
       simPhysicalBtn: document.getElementById('simPhysicalBtn'),
       heroAlert: document.getElementById('heroAlert'),
       telemetrySwatch: document.getElementById('telemetrySwatch'),
@@ -1068,8 +1072,186 @@
       }
     });
 
+    // Offline PWA status & Screen Wake Lock
+    var offlineState = {
+      swSupported: false,
+      swReady: false,
+      online: typeof navigator.onLine === 'boolean' ? navigator.onLine : true
+    };
+    var deferredInstallPrompt = null;
+    var wakeLockSentinel = null;
+    var wasBleConnected = false;
+
+    function renderOfflineStatus() {
+      var env = ble.getEnvironment();
+      el.offlinePill.classList.remove('ready', 'offline', 'warn');
+      el.offlineDetailBox.classList.remove('ok', 'warn');
+
+      if (!offlineState.online) {
+        el.offlinePill.classList.add('offline');
+        el.offlinePill.textContent = '離線模式 · 可控燈';
+        el.offlineDetailBox.classList.add('ok');
+        el.offlineDetailBox.textContent =
+          '目前無網路連線。本頁所有調色與藍牙控制皆在本地執行，不需網路即可正常控燈。' +
+          (offlineState.swReady ? '' : ' 請勿重新整理或關閉分頁。');
+      } else if (offlineState.swReady) {
+        el.offlinePill.classList.add('ready');
+        el.offlinePill.textContent = '離線就緒';
+        el.offlineDetailBox.classList.add('ok');
+        el.offlineDetailBox.textContent =
+          '離線快取已就緒！之後沒有網路（或開飛航模式＋藍牙）也可直接開啟本網址控制手燈。';
+      } else if (env.isBluefyLikely || env.isIOS) {
+        el.offlinePill.classList.add('warn');
+        el.offlinePill.textContent = '保持分頁可離線';
+        el.offlineDetailBox.classList.add('warn');
+        el.offlineDetailBox.textContent =
+          '偵測到 iOS Bluefy（iOS 限制無法啟用 Service Worker 離線快取）。進場前請保持本分頁開啟，勿滑掉關閉或重新整理，載入後斷網亦可全程藍牙控燈。';
+      } else {
+        el.offlinePill.classList.add('warn');
+        el.offlinePill.textContent = '僅本頁可離線';
+        el.offlineDetailBox.classList.add('warn');
+        el.offlineDetailBox.textContent =
+          '目前環境無法啟用 Service Worker（例如 file://）。頁面載入後無需網路即可操作。';
+      }
+    }
+
+    function setBluefyScreenDim(enabled) {
+      try {
+        if (navigator.bluetooth && typeof navigator.bluetooth.setScreenDimEnabled === 'function') {
+          navigator.bluetooth.setScreenDimEnabled(enabled);
+        }
+      } catch (e) {
+        // ignore unsupported API errors
+      }
+    }
+
+    function acquireWakeLock() {
+      setBluefyScreenDim(false);
+      try {
+        if (navigator.wakeLock && typeof navigator.wakeLock.request === 'function' && !wakeLockSentinel) {
+          navigator.wakeLock.request('screen').then(function (sentinel) {
+            wakeLockSentinel = sentinel;
+            if (sentinel && sentinel.addEventListener) {
+              sentinel.addEventListener('release', function () {
+                wakeLockSentinel = null;
+              });
+            }
+          }).catch(function () {});
+        }
+      } catch (e) {
+        // ignore unsupported wakeLock errors
+      }
+    }
+
+    function releaseWakeLock() {
+      setBluefyScreenDim(true);
+      try {
+        if (wakeLockSentinel && typeof wakeLockSentinel.release === 'function') {
+          var s = wakeLockSentinel;
+          wakeLockSentinel = null;
+          s.release().catch(function () {});
+        }
+      } catch (e) {
+        wakeLockSentinel = null;
+      }
+    }
+
+    function registerOfflineServiceWorker() {
+      var canUseSw =
+        'serviceWorker' in navigator &&
+        (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+      if (!canUseSw) {
+        offlineState.swSupported = false;
+        renderOfflineStatus();
+        return;
+      }
+      offlineState.swSupported = true;
+      if (navigator.serviceWorker.controller) {
+        offlineState.swReady = true;
+        renderOfflineStatus();
+      }
+      try {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function () {
+          return navigator.serviceWorker.ready;
+        }).then(function () {
+          var firstReady = !offlineState.swReady;
+          offlineState.swReady = true;
+          renderOfflineStatus();
+          if (firstReady) {
+            ble.log('INFO', '離線快取已就緒（無網路亦可直接開啟使用）');
+          }
+        }).catch(function (err) {
+          ble.log('WARN', '離線快取註冊失敗: ' + (err && err.message ? err.message : String(err)));
+          renderOfflineStatus();
+        });
+      } catch (err) {
+        renderOfflineStatus();
+      }
+    }
+
+    el.offlinePill.addEventListener('click', function () {
+      switchTab('guide');
+    });
+
+    window.addEventListener('online', function () {
+      offlineState.online = true;
+      renderOfflineStatus();
+    });
+
+    window.addEventListener('offline', function () {
+      offlineState.online = false;
+      renderOfflineStatus();
+      showToast('目前已離線，藍牙控燈仍可正常使用');
+    });
+
+    window.addEventListener('beforeinstallprompt', function (ev) {
+      ev.preventDefault();
+      deferredInstallPrompt = ev;
+      el.installPwaRow.style.display = 'flex';
+    });
+
+    el.installPwaBtn.addEventListener('click', function () {
+      if (!deferredInstallPrompt) return;
+      var promptEv = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      try {
+        promptEv.prompt();
+        if (promptEv.userChoice) {
+          promptEv.userChoice.then(function () {
+            el.installPwaRow.style.display = 'none';
+          }).catch(function () {});
+        }
+      } catch (e) {
+        el.installPwaRow.style.display = 'none';
+      }
+    });
+
+    window.addEventListener('appinstalled', function () {
+      deferredInstallPrompt = null;
+      el.installPwaRow.style.display = 'none';
+      showToast('已安裝離線 App 到主畫面');
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && ble.getState().connected) {
+        acquireWakeLock();
+      }
+    });
+
+    ble.on('statechange', function (bleSt) {
+      if (bleSt.connected && !wasBleConnected) {
+        wasBleConnected = true;
+        acquireWakeLock();
+      } else if (!bleSt.connected && wasBleConnected) {
+        wasBleConnected = false;
+        releaseWakeLock();
+      }
+    });
+
     // Populate initial values & render
     renderEnvBanner();
+    renderOfflineStatus();
+    registerOfflineServiceWorker();
     renderPresets();
     renderFavorites();
     renderProfileSelect();

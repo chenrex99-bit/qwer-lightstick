@@ -13,7 +13,9 @@
 qwer-lightstick/
 ├── index.html          # 主介面（3 Tab：調色 / 協定探測 / 使用指南）
 ├── styles.css          # iOS 深色玻璃擬態風格與光暈動畫
-├── manifest.json       # PWA 設定（內嵌黃色擴音器圖示）
+├── manifest.json       # PWA 設定（相對路徑 + PNG 圖示）
+├── sw.js               # 離線快取 Service Worker（快取優先 + 背景更新）
+├── icons/              # PWA 圖示（192x192 / 512x512）
 ├── start-local.ps1     # Windows 零依賴本地靜態伺服器（用於 localhost 測藍牙）
 ├── js/
 │   ├── protocols.js    # BLE 常見燈控/應援棒協定庫、校驗演算法、自訂範本編譯器
@@ -112,5 +114,22 @@ window.QWER.selfTest()
   - 純黃 `#FFFF00` 實測封包：`01 00 00 FF FF 00 00 00`
   - 協定參考來源：[Midknight88/The-Front-Row-Experience](https://github.com/Midknight88/The-Front-Row-Experience)（同廠牌 BEATRO `8EC91001` / `8EC91002`）
 - **註記**：`8EC91002` 在 `Read` 時回傳的 20 bytes 資料並非控制封包格式；實際寫入 8 bytes 明文 `01 00 00 RR GG BB 00 00` 即可直接控制顏色。
+
+## 7. 無網路／演唱會離線使用說明
+
+本專案所有控制與調色邏輯都在瀏覽器本地執行，藍牙連線本身**完全不需要網路**。
+
+### Android（Chrome / Edge）與電腦
+1. 在有網路時打開 https://chenrex99-bit.github.io/qwer-lightstick/ 一次。
+2. 等待右上角狀態標籤顯示 **`離線就緒`**（`sw.js` 已快取全部檔案）。
+3. 之後即使沒有網路（或開飛航模式＋開啟藍牙），也能直接開啟原網址控制手燈。
+4. 可點「使用指南」中的 **安裝離線 App 到主畫面** 按鈕，或透過瀏覽器選單「加到主畫面／安裝應用程式」。
+
+### iPhone（Bluefy）
+由於 iOS 系統對 WebKit `WKWebView` 的限制，Bluefy 無法在完全關閉 App 後離線重新載入外部網址：
+1. 在**有網路時先用 Bluefy 打開本頁**，並切到 **「真實BLE」** 模式。
+2. **進場後不要滑掉關閉 Bluefy、也不要下拉重新整理**（頁面已啟用 `overscroll-behavior-y: contain` 避免誤觸重整）。
+3. 頁面載入完成後，即使現場無訊號或開飛航模式（保持藍牙開啟），依然能全程連線調色；連線時亦會自動嘗試保持螢幕恆亮。
+
 
 
